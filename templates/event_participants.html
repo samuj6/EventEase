@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Participants - EventEase{% endblock %}
+{% block content %}
+<h2>Participants: {{ event.title }}</h2>
+<a href="{{ url_for('organizer.dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3">&larr; Back</a>
+
+{% if people %}
+<div class="table-responsive">
+<table class="table table-bordered bg-white">
+    <thead class="table-light">
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Institute</th><th>Registered on</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+    {% for p in people %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.email }}</td>
+            <td>{{ p.institute or '-' }}</td>
+            <td>{{ p.registration_date }}</td>
+            <td>{{ p.status }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-info">No one has registered yet.</div>
+{% endif %}
+{% endblock %}

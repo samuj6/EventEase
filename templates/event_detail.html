@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} - EventEase{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            {% if event.poster_url %}
+            <img src="{{ event.poster_url }}" class="card-img-top" alt="Poster"
+                 style="max-height:320px; object-fit:cover;">
+            {% endif %}
+            <div class="card-body p-4">
+                <span class="badge bg-secondary mb-2">{{ event.category }}</span>
+                {% if event.status != 'approved' %}
+                    <span class="badge bg-warning text-dark mb-2">{{ event.status }}</span>
+                {% endif %}
+                <h2>{{ event.title }}</h2>
+                <p class="text-primary"><strong>{{ event.institute or 'Institute not specified' }}</strong>
+                   &middot; Organized by {{ event.organizer_name }}</p>
+                <p>{{ event.description }}</p>
+                <hr>
+                <p class="mb-1"><strong>Date:</strong> {{ event.event_date }}</p>
+                <p class="mb-1"><strong>Time:</strong> {{ event.event_time or 'To be announced' }}</p>
+                <p class="mb-1"><strong>Venue:</strong> {{ event.venue }}</p>
+                <p><strong>Seats:</strong> {{ registered_count }} / {{ event.max_capacity }} filled</p>
+
+                {% if not session.user_id %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Login to register</a>
+
+                {% elif session.role == 'participant' %}
+                    {% if registration and registration.status == 'registered' %}
+                        <div class="alert alert-success">You are registered for this event.</div>
+                        <form method="POST" action="{{ url_for('participant.cancel_registration', event_id=event.event_id) }}"
+                              onsubmit="return confirm('Cancel your registration?');">
+                            <button class="btn btn-outline-danger">Cancel registration</button>
+                        </form>
+                    {% elif is_past %}
+                        <div class="alert alert-secondary">This event has ended.</div>
+                    {% elif is_full %}
+                        <div class="alert alert-warning">This event is full.</div>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('participant.register_event', event_id=event.event_id) }}">
+                            <button class="btn btn-primary btn-lg">Register for this event</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

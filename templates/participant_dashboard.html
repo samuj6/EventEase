@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard - EventEase{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+    <div>
+        <h2 class="mb-0">Hello, {{ session.name }}</h2>
+        <p class="text-muted mb-2">{{ institute or 'Institute not specified' }}</p>
+    </div>
+    <form method="GET" class="d-flex gap-2">
+        <input type="hidden" name="scope" value="{{ scope }}">
+        <input type="text" name="q" value="{{ search }}" class="form-control"
+               placeholder="Search title or category">
+        <button class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+<div class="btn-group mb-4">
+    <a href="{{ url_for('participant.dashboard', scope='mine') }}"
+       class="btn {{ 'btn-primary' if scope == 'mine' else 'btn-outline-primary' }}">
+        My institute's events
+    </a>
+    <a href="{{ url_for('participant.dashboard', scope='all') }}"
+       class="btn {{ 'btn-primary' if scope == 'all' else 'btn-outline-primary' }}">
+        All institutes
+    </a>
+</div>
+
+{% if events %}
+<div class="row">
+    {% for e in events %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            {% if e.poster_url %}
+            <img src="{{ e.poster_url }}" class="card-img-top" alt="Poster"
+                 style="height:180px; object-fit:cover;">
+            {% endif %}
+            <div class="card-body">
+                <span class="badge bg-secondary mb-2">{{ e.category }}</span>
+                {% if e.is_registered %}
+                    <span class="badge bg-success mb-2">Registered</span>
+                {% endif %}
+                <h5 class="card-title">{{ e.title }}</h5>
+                <p class="text-primary mb-1"><strong>{{ e.institute or 'Institute not specified' }}</strong></p>
+                <p class="mb-0"><strong>Date:</strong> {{ e.event_date }}</p>
+                <p><strong>Venue:</strong> {{ e.venue }}</p>
+                <a href="{{ url_for('participant.event_detail', event_id=e.event_id) }}"
+                   class="btn btn-primary btn-sm">
+                    {{ 'View details' if e.is_registered else 'View & Register' }}
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    No upcoming events found{% if scope == 'mine' %} for your institute{% endif %}.
+    {% if scope == 'mine' %}Try <strong>All institutes</strong>, or check back later.{% endif %}
+</div>
+{% endif %}
+{% endblock %}

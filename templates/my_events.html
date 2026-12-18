@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Registrations - EventEase{% endblock %}
+{% block content %}
+<h2 class="mb-3">My Registrations</h2>
+
+{% if events %}
+<div class="table-responsive">
+<table class="table table-bordered bg-white align-middle">
+    <thead class="table-light">
+        <tr><th>Event</th><th>Institute</th><th>Date</th><th>Venue</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for e in events %}
+        <tr>
+            <td>{{ e.title }}</td>
+            <td>{{ e.institute or '-' }}</td>
+            <td>{{ e.event_date }}</td>
+            <td>{{ e.venue }}</td>
+            <td>
+                {% if e.reg_status == 'registered' %}<span class="badge bg-success">Registered</span>
+                {% else %}<span class="badge bg-secondary">Cancelled</span>{% endif %}
+            </td>
+            <td><a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for('participant.event_detail', event_id=e.event_id) }}">View</a></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-info">You haven't registered for any events yet. Go to Dashboard and pick one!</div>
+{% endif %}
+{% endblock %}

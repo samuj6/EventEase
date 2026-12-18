@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My Events - EventEase{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Events</h2>
+    <a href="{{ url_for('organizer.new_event') }}" class="btn btn-primary">+ Add Event</a>
+</div>
+
+{% if events %}
+<div class="table-responsive">
+<table class="table table-bordered bg-white align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Title</th><th>Date</th><th>Venue</th><th>Registered</th><th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for e in events %}
+        <tr>
+            <td>{{ e.title }}</td>
+            <td>{{ e.event_date }}</td>
+            <td>{{ e.venue }}</td>
+            <td>{{ e.reg_count }} / {{ e.max_capacity }}</td>
+            <td class="d-flex gap-1 flex-wrap">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('organizer.participants', event_id=e.event_id) }}">Participants</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('organizer.edit_event', event_id=e.event_id) }}">Edit</a>
+                <form method="POST" action="{{ url_for('organizer.delete_event', event_id=e.event_id) }}"
+                      onsubmit="return confirm('Delete this event?');">
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-info">You have not created any events yet. Click "+ Add Event" to start.</div>
+{% endif %}
+{% endblock %}
